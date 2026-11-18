@@ -1,0 +1,18 @@
+services:
+  llm-eval-server:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DUCKDB_PATH=/app/data/eval_traces.duckdb
+    volumes:
+      - eval-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  eval-data:
