@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-11-18T15:15:46.677757+00:00",
+  "hardware": {
+    "os": "Darwin 25.4.0 (arm64)",
+    "python": "3.14.6",
+    "processor": "arm",
+    "cpu_model": "Apple A18 Pro",
+    "ram_gb": 8.0
+  },
+  "total_human_samples": 100,
+  "cohens_kappa": 0.948,
+  "agreement_tier": "Almost Perfect Agreement",
+  "observed_agreement_pct": 98.0,
+  "chance_agreement_pct": 61.52,
+  "accuracy_pct": 98.0,
+  "precision_pct": 98.65,
+  "recall_pct": 98.65,
+  "f1_score": 0.9865,
+  "confusion_matrix": {
+    "TP": 73,
+    "FP": 1,
+    "FN": 1,
+    "TN": 25
+  },
+  "per_criterion_kappa": {
+    "faithfulness": 0.902,
+    "answer_relevance": 0.8649,
+    "context_recall": 1.0,
+    "sql_equivalence": 1.0
+  },
+  "throughput_traces_per_sec": 120373.2,
+  "sdk_overhead": {
+    "p50_microseconds": 0.17,
+    "p95_microseconds": 2.5,
+    "p99_microseconds": 3.58,
+    "p95_milliseconds": 0.0025
+  }
+}
