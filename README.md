@@ -48,21 +48,21 @@ When deploying LLM applications to production, minor prompt modifications, chunk
 
 ```mermaid
 flowchart TD
-    App["Application / Agent Code\n(Project #1 RAG / Project #3 SQL)"] -->|@observe Decorator| SDK["llm_eval_sdk\n(Non-blocking Ring Buffer Queue)"]
-    SDK -->|Batched HTTP POST| Server["FastAPI Observability Server"]
+    App["Application / Agent Code"] -->|"observe Decorator"| SDK["llm_eval_sdk (Background Ring Buffer)"]
+    SDK -->|"Batched HTTP POST"| Server["FastAPI Observability Server"]
     
-    subgraph Core Observability Engine
-        Server --> Storage["TraceStorage (In-Memory / DuckDB)\n- Hierarchical Span Trees\n- Latency, Token & Cost Aggregation"]
-        Server --> Audit["EU AI Act Art. 12 Logger\n- Prompt SHA-256 Digest\n- HMAC Digital Signatures"]
+    subgraph Core_Engine ["Core Observability Engine"]
+        Server --> Storage["TraceStorage (In-Memory / DuckDB)\nSpan Trees, Tokens & Cost Aggregation"]
+        Server --> Audit["EU AI Act Art. 12 Logger\nPrompt SHA-256 Digest & HMAC Signature"]
         
         Server --> Judge["JudgeCalibrator Engine"]
-        Judge --> Scorers["Automated Metric Scorers\n- Faithfulness (Hallucination Detection)\n- Answer Relevance\n- Context Recall\n- SQL Equivalence"]
-        Scorers --> Kappa["Cohen's Kappa Evaluator\n- Observed vs. Chance Agreement (Po, Pe)\n- 2x2 Confusion Matrix (TP, FP, FN, TN)"]
+        Judge --> Scorers["Automated Metric Scorers\nFaithfulness, Relevance, Recall, SQL"]
+        Scorers --> Kappa["Cohen's Kappa Evaluator\nPo, Pe, 2x2 Confusion Matrix"]
         
-        HumanData[("datasets/human_labeled_100.jsonl\n(100 Hand-Graded Traces)")] --> Judge
+        HumanData[("100 Human Ground-Truth Traces")] --> Judge
     end
 
-    Server --> CLI["CLI Regression Gate\n(llm-eval run in GitHub Actions)"]
+    Server --> CLI["CLI Regression Gate\n(GitHub Actions Gating)"]
     Server --> UI["Interactive Dashboard\n(Span Waterfalls & Prompt Diffs)"]
 ```
 
