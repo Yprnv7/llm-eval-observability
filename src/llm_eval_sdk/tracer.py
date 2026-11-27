@@ -66,7 +66,10 @@ class TraceClient:
             batch: List[SpanPayload] = []
             start_drain = time.monotonic()
 
-            while len(batch) < self.max_batch_size and (time.monotonic() - start_drain) < self.flush_interval_sec:
+            while (
+                len(batch) < self.max_batch_size
+                and (time.monotonic() - start_drain) < self.flush_interval_sec
+            ):
                 try:
                     span = self._queue.get(timeout=0.1)
                     batch.append(span)
@@ -114,6 +117,7 @@ def observe(
     client: Optional[TraceClient] = None,
 ) -> Callable:
     """Decorator to instrument functions with non-blocking span capture."""
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -143,7 +147,10 @@ def observe(
                 trace_id=trace_id,
                 name=span_name,
                 span_type=span_type,
-                inputs={"args": [str(a) for a in args], "kwargs": {k: str(v) for k, v in kwargs.items()}},
+                inputs={
+                    "args": [str(a) for a in args],
+                    "kwargs": {k: str(v) for k, v in kwargs.items()},
+                },
                 outputs={"result": str(result)[:500]},
                 model_id=model_id or "gpt-4o-mini",
                 tokens_prompt=tokens_prompt,

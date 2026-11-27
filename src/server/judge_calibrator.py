@@ -20,14 +20,14 @@ class CalibrationMetrics:
 
     total_samples: int
     observed_agreement: float  # P_o
-    chance_agreement: float    # P_e
-    cohens_kappa: float        # kappa = (P_o - P_e) / (1 - P_e)
+    chance_agreement: float  # P_e
+    cohens_kappa: float  # kappa = (P_o - P_e) / (1 - P_e)
     accuracy: float
     precision: float
     recall: float
     f1_score: float
     confusion_matrix: Dict[str, int]  # TP, FP, FN, TN
-    agreement_tier: str        # 'Poor', 'Fair', 'Moderate', 'Substantial', 'Almost Perfect'
+    agreement_tier: str  # 'Poor', 'Fair', 'Moderate', 'Substantial', 'Almost Perfect'
     per_criterion_kappa: Dict[str, float]
 
 
@@ -78,7 +78,12 @@ class JudgeCalibrator:
         else:
             kappa = (p_o - p_e) / (1.0 - p_e)
 
-        return round(kappa, 4), round(p_o, 4), round(p_e, 4), {"TP": tp, "FP": fp, "FN": fn, "TN": tn}
+        return (
+            round(kappa, 4),
+            round(p_o, 4),
+            round(p_e, 4),
+            {"TP": tp, "FP": fp, "FN": fn, "TN": tn},
+        )
 
     @staticmethod
     def interpret_kappa(kappa: float) -> str:

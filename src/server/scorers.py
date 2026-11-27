@@ -37,13 +37,17 @@ class FaithfulnessScorer(BaseScorer):
         unsupported_claims: List[str] = []
 
         for sent in sentences:
-            clauses = [c.strip() for c in re.split(r"[,;]\s+", sent) if len(c.strip()) > 3] or [sent]
+            clauses = [c.strip() for c in re.split(r"[,;]\s+", sent) if len(c.strip()) > 3] or [
+                sent
+            ]
             sent_supported = True
             for clause in clauses:
                 words = set(re.findall(r"\b[a-zA-Z0-9_-]{4,}\b", clause.lower()))
                 if not words:
                     continue
-                overlap = words.intersection(set(re.findall(r"\b[a-zA-Z0-9_-]{4,}\b", full_context)))
+                overlap = words.intersection(
+                    set(re.findall(r"\b[a-zA-Z0-9_-]{4,}\b", full_context))
+                )
                 if (len(overlap) / len(words)) < 0.60:
                     sent_supported = False
                     unsupported_claims.append(clause)
@@ -118,6 +122,7 @@ class SQLEquivalenceScorer(BaseScorer):
 
     def score(self, candidate_sql: str, gold_sql: str) -> Dict[str, Any]:
         """Compares normalized tables, columns, and expressions."""
+
         def normalize_sql(sql: str) -> Set[str]:
             clean = re.sub(r"\s+", " ", sql.strip().lower())
             clean = re.sub(r";$", "", clean)

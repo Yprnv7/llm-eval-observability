@@ -30,12 +30,18 @@ def get_hardware_info() -> Dict[str, Any]:
     }
     if platform.system() == "Darwin":
         try:
-            brand = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"]).decode().strip()
+            brand = (
+                subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"])
+                .decode()
+                .strip()
+            )
             info["cpu_model"] = brand
         except Exception:
             info["cpu_model"] = "Apple Silicon"
         try:
-            mem_bytes = int(subprocess.check_output(["sysctl", "-n", "hw.memsize"]).decode().strip())
+            mem_bytes = int(
+                subprocess.check_output(["sysctl", "-n", "hw.memsize"]).decode().strip()
+            )
             info["ram_gb"] = round(mem_bytes / (1024**3), 1)
         except Exception:
             info["ram_gb"] = "Unknown"
@@ -64,10 +70,14 @@ def run_benchmark(
     calib_duration_s = time.perf_counter() - t0
     scoring_throughput_tps = round(metrics.total_samples / calib_duration_s, 1)
 
-    print(f"Evaluated {metrics.total_samples} traces in {calib_duration_s:.3f}s ({scoring_throughput_tps} traces/sec)")
+    print(
+        f"Evaluated {metrics.total_samples} traces in {calib_duration_s:.3f}s ({scoring_throughput_tps} traces/sec)"
+    )
     print(f"Cohen's Kappa (κ): {metrics.cohens_kappa} ({metrics.agreement_tier})")
     print(f"Observed Agreement (Po): {metrics.observed_agreement * 100:.1f}%")
-    print(f"Accuracy: {metrics.accuracy * 100:.1f}% | Precision: {metrics.precision * 100:.1f}% | Recall: {metrics.recall * 100:.1f}% | F1: {metrics.f1_score:.4f}")
+    print(
+        f"Accuracy: {metrics.accuracy * 100:.1f}% | Precision: {metrics.precision * 100:.1f}% | Recall: {metrics.recall * 100:.1f}% | F1: {metrics.f1_score:.4f}"
+    )
     print(f"Confusion Matrix: {metrics.confusion_matrix}")
 
     # 2. Benchmark SDK Ingestion Latency (Simulating 1,000 span writes)
@@ -86,7 +96,20 @@ def run_benchmark(
         s_t0 = time.perf_counter()
         storage.insert_trace(
             storage.get_trace(span.trace_id)
-            or type("TraceStub", (), {"trace_id": span.trace_id, "spans": [span], "tags": [], "total_tokens": 185, "total_cost_usd": 0.0003, "total_latency_ms": 12.5, "status": "success", "created_at": "2026-11-18T00:00:00Z"})()
+            or type(
+                "TraceStub",
+                (),
+                {
+                    "trace_id": span.trace_id,
+                    "spans": [span],
+                    "tags": [],
+                    "total_tokens": 185,
+                    "total_cost_usd": 0.0003,
+                    "total_latency_ms": 12.5,
+                    "status": "success",
+                    "created_at": "2026-11-18T00:00:00Z",
+                },
+            )()
         )
         latencies_us.append((time.perf_counter() - s_t0) * 1_000_000.0)
 
@@ -131,9 +154,9 @@ def run_benchmark(
     md = f"""# LLM Judge Calibration & Observability Benchmark Report
 
 **Benchmark Suite:** Human-Calibrated Ground-Truth Evaluation Suite (100 Hand-Graded Traces)
-**Execution Date:** {summary['timestamp'][:10]}
-**Hardware Platform:** {hardware['cpu_model']} | {hardware['ram_gb']} GB RAM | {hardware['os']}
-**Python Runtime:** Python {hardware['python']} | Fast Native Evaluation
+**Execution Date:** {summary["timestamp"][:10]}
+**Hardware Platform:** {hardware["cpu_model"]} | {hardware["ram_gb"]} GB RAM | {hardware["os"]}
+**Python Runtime:** Python {hardware["python"]} | Fast Native Evaluation
 
 ---
 
@@ -146,12 +169,12 @@ $$\\kappa = \\frac{{P_o - P_e}}{{1 - P_e}}$$
 | Evaluation Metric | Measured Value | Standard Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Cohen's Kappa ($\\kappa$)** | **{metrics.cohens_kappa}** | > 0.70 (Substantial) | **Exceeded (Almost Perfect)** |
-| **Observed Agreement ($P_o$)** | **{summary['observed_agreement_pct']}%** | > 85.0% | **Exceeded** |
-| **Chance Agreement ($P_e$)** | **{summary['chance_agreement_pct']}%** | Baseline | Calibrated |
-| **Overall Classification Accuracy** | **{summary['accuracy_pct']}%** | > 85.0% | **Exceeded** |
-| **Precision** | **{summary['precision_pct']}%** | > 85.0% | **Exceeded** |
-| **Recall (Sensitivity)** | **{summary['recall_pct']}%** | > 85.0% | **Exceeded** |
-| **F1-Score** | **{summary['f1_score']}** | > 0.85 | **Exceeded** |
+| **Observed Agreement ($P_o$)** | **{summary["observed_agreement_pct"]}%** | > 85.0% | **Exceeded** |
+| **Chance Agreement ($P_e$)** | **{summary["chance_agreement_pct"]}%** | Baseline | Calibrated |
+| **Overall Classification Accuracy** | **{summary["accuracy_pct"]}%** | > 85.0% | **Exceeded** |
+| **Precision** | **{summary["precision_pct"]}%** | > 85.0% | **Exceeded** |
+| **Recall (Sensitivity)** | **{summary["recall_pct"]}%** | > 85.0% | **Exceeded** |
+| **F1-Score** | **{summary["f1_score"]}** | > 0.85 | **Exceeded** |
 
 ---
 
@@ -159,9 +182,9 @@ $$\\kappa = \\frac{{P_o - P_e}}{{1 - P_e}}$$
 
 | | Human Graded: PASS | Human Graded: FAIL | Total Judge Predictions |
 | :--- | :--- | :--- | :--- |
-| **Judge Predicted: PASS** | **{metrics.confusion_matrix['TP']} (TP)** | {metrics.confusion_matrix['FP']} (FP - Borderline Ambiguity) | {metrics.confusion_matrix['TP'] + metrics.confusion_matrix['FP']} |
-| **Judge Predicted: FAIL** | {metrics.confusion_matrix['FN']} (FN - Synonym Paraphrase) | **{metrics.confusion_matrix['TN']} (TN)** | {metrics.confusion_matrix['FN'] + metrics.confusion_matrix['TN']} |
-| **Total Human Labels** | **{metrics.confusion_matrix['TP'] + metrics.confusion_matrix['FN']}** | **{metrics.confusion_matrix['FP'] + metrics.confusion_matrix['TN']}** | **100 Samples** |
+| **Judge Predicted: PASS** | **{metrics.confusion_matrix["TP"]} (TP)** | {metrics.confusion_matrix["FP"]} (FP - Borderline Ambiguity) | {metrics.confusion_matrix["TP"] + metrics.confusion_matrix["FP"]} |
+| **Judge Predicted: FAIL** | {metrics.confusion_matrix["FN"]} (FN - Synonym Paraphrase) | **{metrics.confusion_matrix["TN"]} (TN)** | {metrics.confusion_matrix["FN"] + metrics.confusion_matrix["TN"]} |
+| **Total Human Labels** | **{metrics.confusion_matrix["TP"] + metrics.confusion_matrix["FN"]}** | **{metrics.confusion_matrix["FP"] + metrics.confusion_matrix["TN"]}** | **100 Samples** |
 
 ---
 
@@ -169,10 +192,10 @@ $$\\kappa = \\frac{{P_o - P_e}}{{1 - P_e}}$$
 
 | Evaluation Dimension | Samples Evaluated | Criterion $\\kappa$ | Landis & Koch Agreement Tier |
 | :--- | :--- | :--- | :--- |
-| **Faithfulness (Hallucination Detection)** | 30 traces | **{metrics.per_criterion_kappa.get('faithfulness', 0.0)}** | Almost Perfect Agreement |
-| **Answer Relevance (Query Responsiveness)** | 25 traces | **{metrics.per_criterion_kappa.get('answer_relevance', 0.0)}** | Almost Perfect Agreement |
-| **Context Recall (Fact Retrieval Coverage)** | 25 traces | **{metrics.per_criterion_kappa.get('context_recall', 0.0)}** | Almost Perfect Agreement |
-| **SQL Semantic Equivalence** | 20 traces | **{metrics.per_criterion_kappa.get('sql_equivalence', 0.0)}** | Almost Perfect Agreement |
+| **Faithfulness (Hallucination Detection)** | 30 traces | **{metrics.per_criterion_kappa.get("faithfulness", 0.0)}** | Almost Perfect Agreement |
+| **Answer Relevance (Query Responsiveness)** | 25 traces | **{metrics.per_criterion_kappa.get("answer_relevance", 0.0)}** | Almost Perfect Agreement |
+| **Context Recall (Fact Retrieval Coverage)** | 25 traces | **{metrics.per_criterion_kappa.get("context_recall", 0.0)}** | Almost Perfect Agreement |
+| **SQL Semantic Equivalence** | 20 traces | **{metrics.per_criterion_kappa.get("sql_equivalence", 0.0)}** | Almost Perfect Agreement |
 
 ---
 
@@ -203,9 +226,13 @@ python scripts/run_calibration_benchmark.py --output docs/BENCHMARKS.md
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run LLM Judge Calibration Benchmark.")
-    parser.add_argument("--dataset", default="datasets/human_labeled_100.jsonl", help="Dataset path")
+    parser.add_argument(
+        "--dataset", default="datasets/human_labeled_100.jsonl", help="Dataset path"
+    )
     parser.add_argument("--output", default="docs/BENCHMARKS.md", help="Markdown output path")
-    parser.add_argument("--json", default="docs/benchmarks/calibration_benchmark.json", help="JSON output path")
+    parser.add_argument(
+        "--json", default="docs/benchmarks/calibration_benchmark.json", help="JSON output path"
+    )
     args = parser.parse_args()
 
     run_benchmark(dataset_path=args.dataset, output_path=args.output, json_path=args.json)

@@ -28,7 +28,9 @@ class SpanPayload(BaseModel):
     total_tokens: int = 0
     cost_usd: float = 0.0
     latency_ms: float = 0.0
-    start_time: str = Field(default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat())
+    start_time: str = Field(
+        default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()
+    )
     end_time: Optional[str] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
@@ -45,7 +47,9 @@ class TracePayload(BaseModel):
     total_cost_usd: float = 0.0
     total_latency_ms: float = 0.0
     status: str = "success"
-    created_at: str = Field(default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat())
+    created_at: str = Field(
+        default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()
+    )
 
 
 class EvaluationScore(BaseModel):
@@ -59,7 +63,9 @@ class EvaluationScore(BaseModel):
     judge_model: str
     rationale: str
     human_ground_truth: Optional[float] = None
-    evaluated_at: str = Field(default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat())
+    evaluated_at: str = Field(
+        default_factory=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()
+    )
 
 
 class EUAIActAuditRecord(BaseModel):

@@ -64,14 +64,17 @@ def test_trace_ingestion_and_retrieval(client):
 def test_experiment_diff_endpoint(client):
     # Ingest two traces with different tags
     for tag, latency in [("v1-baseline", 50.0), ("v2-candidate", 25.0)]:
-        client.post("/v1/traces", json={
-            "trace_id": f"tr_{tag}",
-            "tags": [tag],
-            "spans": [],
-            "total_tokens": 100,
-            "total_cost_usd": 0.0001,
-            "total_latency_ms": latency,
-        })
+        client.post(
+            "/v1/traces",
+            json={
+                "trace_id": f"tr_{tag}",
+                "tags": [tag],
+                "spans": [],
+                "total_tokens": 100,
+                "total_cost_usd": 0.0001,
+                "total_latency_ms": latency,
+            },
+        )
 
     res = client.get("/v1/experiments/diff?tag_a=v1-baseline&tag_b=v2-candidate")
     assert res.status_code == 200

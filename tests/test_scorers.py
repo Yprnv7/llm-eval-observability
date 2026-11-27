@@ -65,7 +65,9 @@ def test_context_recall_scorer():
 def test_sql_equivalence_scorer():
     scorer = SQLEquivalenceScorer()
     gold = "SELECT customer_id, SUM(amount_eur) FROM fct_orders GROUP BY customer_id;"
-    cand_good = "SELECT customer_id, ROUND(SUM(amount_eur), 2) FROM fct_orders GROUP BY customer_id;"
+    cand_good = (
+        "SELECT customer_id, ROUND(SUM(amount_eur), 2) FROM fct_orders GROUP BY customer_id;"
+    )
     cand_bad = "SELECT order_id FROM fct_orders LIMIT 5;"
 
     res_good = scorer.score(candidate_sql=cand_good, gold_sql=gold)

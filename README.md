@@ -11,6 +11,7 @@ Instrument any Python LLM call with the non-blocking `@observe` decorator, run a
 ```python
 from llm_eval_sdk import observe
 
+
 @observe(name="financial_rag_answering", model_id="gpt-4o-mini")
 def generate_rag_answer(query: str, context: list[str]) -> str:
     # Function executes with < 0.02 ms instrumentation overhead

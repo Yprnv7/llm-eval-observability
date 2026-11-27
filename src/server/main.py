@@ -20,11 +20,20 @@ app = FastAPI(
     version="0.1.0",
 )
 
+allowed_origins = [
+    o.strip()
+    for o in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:3000,http://localhost:5173,http://localhost:8000,http://127.0.0.1:3000,http://127.0.0.1:8000",
+    ).split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -91,7 +100,9 @@ def get_trace(trace_id: str) -> TracePayload:
 @app.post("/v1/eval/calibrate")
 def calibrate_judge(dataset_path: Optional[str] = None) -> Dict[str, Any]:
     """Evaluates the automated judge against human ground truth and computes Cohen's Kappa."""
-    path = dataset_path or os.path.join(os.path.dirname(__file__), "..", "..", "datasets", "human_labeled_100.jsonl")
+    path = dataset_path or os.path.join(
+        os.path.dirname(__file__), "..", "..", "datasets", "human_labeled_100.jsonl"
+    )
     if not os.path.exists(path):
         raise HTTPException(status_code=404, detail=f"Dataset not found at {path}")
 

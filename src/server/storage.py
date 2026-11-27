@@ -53,9 +53,7 @@ class TraceStorage:
         """Retrieves all immutable audit records."""
         return self._audit_logs
 
-    def compare_experiments(
-        self, tag_a: str, tag_b: str
-    ) -> Dict[str, Any]:
+    def compare_experiments(self, tag_a: str, tag_b: str) -> Dict[str, Any]:
         """Computes statistical comparison diff between two prompt/model experiment versions."""
         traces_a = [t for t in self._traces.values() if tag_a in t.tags]
         traces_b = [t for t in self._traces.values() if tag_b in t.tags]
@@ -75,12 +73,23 @@ class TraceStorage:
         stats_b = compute_stats(traces_b)
 
         latency_diff = (
-            round(((stats_b["avg_latency_ms"] - stats_a["avg_latency_ms"]) / stats_a["avg_latency_ms"]) * 100, 2)
+            round(
+                (
+                    (stats_b["avg_latency_ms"] - stats_a["avg_latency_ms"])
+                    / stats_a["avg_latency_ms"]
+                )
+                * 100,
+                2,
+            )
             if stats_a["avg_latency_ms"] > 0
             else 0.0
         )
         cost_diff = (
-            round(((stats_b["avg_cost_usd"] - stats_a["avg_cost_usd"]) / stats_a["avg_cost_usd"]) * 100, 2)
+            round(
+                ((stats_b["avg_cost_usd"] - stats_a["avg_cost_usd"]) / stats_a["avg_cost_usd"])
+                * 100,
+                2,
+            )
             if stats_a["avg_cost_usd"] > 0
             else 0.0
         )

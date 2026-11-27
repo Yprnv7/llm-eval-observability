@@ -54,7 +54,9 @@ def evaluate_suite(dataset_path: str) -> Dict[str, Any]:
 
         scores.append(res["score"])
         # Estimate cost ($0.000003 per token)
-        toks = len(str(r.get("model_output", "")).split()) + len(str(r.get("input_prompt", "")).split())
+        toks = len(str(r.get("model_output", "")).split()) + len(
+            str(r.get("input_prompt", "")).split()
+        )
         total_cost += toks * 0.000003
 
     mean_score = sum(scores) / len(scores) if scores else 0.0
@@ -84,15 +86,21 @@ def run_regression_gate(
     print("=" * 60)
     print(f"Total Evaluated Samples: {res['total_samples']}")
     print(f"Mean Quality Score:     {mean_score:.4f} (Required Threshold: >= {fail_under:.4f})")
-    print(f"Total Cost:             ${cost:.6f} (Baseline: ${baseline_cost:.6f}, Inc: {cost_pct_inc * 100:.1f}%)")
+    print(
+        f"Total Cost:             ${cost:.6f} (Baseline: ${baseline_cost:.6f}, Inc: {cost_pct_inc * 100:.1f}%)"
+    )
 
     has_regression = False
     if mean_score < fail_under:
-        print(f"\n❌ REGRESSION: Mean score {mean_score:.4f} dropped below threshold {fail_under:.4f}!")
+        print(
+            f"\n❌ REGRESSION: Mean score {mean_score:.4f} dropped below threshold {fail_under:.4f}!"
+        )
         has_regression = True
 
     if cost_pct_inc > max_cost_increase:
-        print(f"\n❌ REGRESSION: Cost increase of {cost_pct_inc * 100:.1f}% exceeded allowed {max_cost_increase * 100:.1f}%!")
+        print(
+            f"\n❌ REGRESSION: Cost increase of {cost_pct_inc * 100:.1f}% exceeded allowed {max_cost_increase * 100:.1f}%!"
+        )
         has_regression = True
 
     if not has_regression:
@@ -105,9 +113,15 @@ def main() -> None:
     """CLI entrypoint."""
     parser = argparse.ArgumentParser(description="LLM Evaluation CI Regression Runner.")
     parser.add_argument("--dataset", required=True, help="Path to golden dataset jsonl")
-    parser.add_argument("--fail-under", type=float, default=0.80, help="Minimum acceptable quality score")
-    parser.add_argument("--baseline-cost", type=float, default=0.05, help="Baseline cost for comparison")
-    parser.add_argument("--max-cost-increase", type=float, default=0.15, help="Max allowed cost increase ratio")
+    parser.add_argument(
+        "--fail-under", type=float, default=0.80, help="Minimum acceptable quality score"
+    )
+    parser.add_argument(
+        "--baseline-cost", type=float, default=0.05, help="Baseline cost for comparison"
+    )
+    parser.add_argument(
+        "--max-cost-increase", type=float, default=0.15, help="Max allowed cost increase ratio"
+    )
 
     args = parser.parse_args()
     code = run_regression_gate(
